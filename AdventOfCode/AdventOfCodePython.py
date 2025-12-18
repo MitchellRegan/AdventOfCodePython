@@ -1,7 +1,7 @@
 import os
 
 def main():
-    print(" Advent of Code Solutions")
+    print("\n\n________________Advent of Code Solutions________________")
     y = input(" - Select a year or press enter to run tests: ")
 
     if y == '2015':
@@ -24,6 +24,8 @@ def main():
         import Year2023
     elif y == '2024':
         import Year2024
+    elif y == '2025':
+        import Year2025
     elif y == '0':
         createNewYear()
     else:
@@ -41,7 +43,7 @@ def createNewYear():
         else:
             print("You entered year", year, "  Is this correct? [Y]: ", end='')
             sure = input()
-            if sure is not 'y' and sure is not 'Y':
+            if sure != 'y' and sure != 'Y':
                 print("Validation not given. Closing program...")
                 return
             break
