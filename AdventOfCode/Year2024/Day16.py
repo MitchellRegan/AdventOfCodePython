@@ -80,7 +80,7 @@ def solution1():
     return
 
 
-def bfsIntersectionMap(startPos:tuple, endPos:tuple, intersections:dict, removed:list=[]):
+def bfsIntersectionMap(startPos:tuple, endPos:tuple, intersections:dict, removed:tuple=None):
     '''Performs a BFS through our map of connected intersection nodes.
 
     Parameters
@@ -88,13 +88,14 @@ def bfsIntersectionMap(startPos:tuple, endPos:tuple, intersections:dict, removed
         startPos: (row, col) position of the starting location.
         endPos: (row, col) position of the destination point to reach.
         intersections: Dictionary where Key = (row, col) for every intersection in the map, and Value = [list of connected intersections]
-        removed: List of (row, col) positions to ignore.
+        removed: Edge connection between two points to be ignored.
     
     Returns
     ----------
         deque for the shortest path to the end position.
         int for the minimal score of the path found. If no path is found, returns None
     '''
+    
     shortestPath = deque()
     minimalScore = None
     q = deque()
@@ -113,7 +114,7 @@ def bfsIntersectionMap(startPos:tuple, endPos:tuple, intersections:dict, removed
 
         for adj in intersections[head]:
             #testing and print("\tAdj:", adj)
-            if adj in removed:
+            if (min(adj,head), max(adj,head)) == removed:
                 continue
             elif adj not in seen.keys():
                 d = abs(adj[0] - head[0]) + abs(adj[1] - head[1])
@@ -151,6 +152,7 @@ def solution2():
 
     #Performing a bfs from each intersection point to get the distances between connected intersections
     dists = {}#Key = (pair of (r,c) pos for connected intersections), Value = int for distance between them
+    edges = [] #List of edge connections between intersections. Every element is (min intersection, max intersection)
     for i in intersections.keys():
         q = deque()
         q.append(i)
@@ -164,6 +166,9 @@ def solution2():
                 if (r,c) not in intersections[i]:
                     dists[(min(i, (r,c)), max(i, (r,c)))] = seen[(r,c)]
                     intersections[i].append((r,c))
+                    e = ( min(i, (r,c) ), max(i, (r,c)))
+                    if e not in edges:
+                        edges.append(e)
 
             #Otherwise we keep spreading the bfs
             else:
@@ -178,22 +183,32 @@ def solution2():
     bestEdges = []
     for x in range(len(shortestPath)-1):
         bestEdges.append((min(shortestPath[x], shortestPath[x+1]), max(shortestPath[x], shortestPath[x+1])))
+    testing and print("==== OPTIMAL SCORE:", minimalScore, "====")
 
-    #Performing multiple BFS on the grid while ignoring a different intersection each time in order to find all valid paths
-    for i in intersections.keys():
-        if i != startPos and i != endPos:
-            testPath, testScore = bfsIntersectionMap(startPos, endPos, intersections, [i])
-            if testScore is not None and testScore == minimalScore:
-                for x in range(len(testPath)-1):
-                    newEdge = (min(testPath[x], testPath[x+1]), max(testPath[x], testPath[x+1]))
-                    if newEdge not in bestEdges:
-                        bestEdges.append(newEdge)
+    #Performing multiple BFS on the grid while ignoring a different edges each time in order to find all valid paths
+    for e in edges:
+        testPath, testScore = bfsIntersectionMap(startPos, endPos, intersections, e)
+        testing and print("\tIgnoring edge", e, "    score:", testScore)
+        if testScore is not None and testScore == minimalScore:
+            for x in range(len(testPath)-1):
+                newEdge = (min(testPath[x], testPath[x+1]), max(testPath[x], testPath[x+1]))
+                if newEdge not in bestEdges:
+                    bestEdges.append(newEdge)
+                    testing and print("\tFound edge", newEdge)
 
 
     ans = 0
     for e in bestEdges:
         print("\t", e, "   = ", abs(e[0][0] - e[1][0]) + abs(e[0][1] - e[1][1]))
         ans += abs(e[0][0] - e[1][0]) + abs(e[0][1] - e[1][1])
+
+        for r in range(min(e[0][0], e[1][0]), max(e[0][0], e[1][0])+1):
+            for c in range(min(e[0][1], e[1][1]), max(e[0][1], e[1][1])+1):
+                grid[r][c] = 'O'
+
+    print()
+    for line in grid:
+        print(''.join(line).replace('.',' ').replace('I',' '))
     return ans
 
 
